@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peak Athlete — Sports Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{
+  --navy:#080F24;--navy2:#0D1A3A;--navy3:#122050;--blue:#1A3A7A;--blue2:#1E4BA0;
+  --green:#39FF14;--green2:#2ECC10;--greeng:rgba(57,255,20,0.12);--greengd:rgba(57,255,20,0.06);
+  --cyan:#00D4FF;--gold:#FFD700;--red:#FF4D6D;--text:#E8EDF8;--textd:#8A9DC5;
+  --card:rgba(13,26,58,0.85);--border:rgba(57,255,20,0.2);--borderl:rgba(57,255,20,0.08);
+  --glass:rgba(255,255,255,0.04);--shadow:0 8px 32px rgba(0,0,0,0.4);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;background:var(--navy);color:var(--text);font-family:'Outfit',sans-serif;overflow-x:hidden;}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:var(--navy2)}::-webkit-scrollbar-thumb{background:rgba(57,255,20,0.3);border-radius:2px}
+.bg-grid{position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(57,255,20,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(57,255,20,0.025) 1px,transparent 1px);background-size:50px 50px;}
+.bg-glow{position:fixed;pointer-events:none;z-index:0;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(57,255,20,0.05) 0%,transparent 70%);top:-250px;right:-150px;}
+.bg-glow2{position:fixed;pointer-events:none;z-index:0;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(0,212,255,0.04) 0%,transparent 70%);bottom:-100px;left:-150px;}
+.page{display:none;position:relative;z-index:1;min-height:100vh;}
+.page.active{display:flex;}
+
+/* PARTICLES */
+.particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.particle{position:absolute;width:2px;height:2px;background:var(--green);border-radius:50%;opacity:0;animation:floatUp 8s linear infinite;}
+@keyframes floatUp{0%{transform:translateY(100vh);opacity:0}10%{opacity:0.5}90%{opacity:0.1}100%{transform:translateY(-50px);opacity:0}}
+@keyframes fadeUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes fadeDown{from{transform:translateY(-20px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes scaleIn{from{transform:scale(0.92);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(57,255,20,0.3)}50%{box-shadow:0 0 0 8px rgba(57,255,20,0)}}
+
+/* ═══ LOGIN ═══ */
+#page-login{align-items:center;justify-content:center;flex-direction:column;padding:40px 20px;}
+.login-brand{text-align:center;margin-bottom:44px;animation:fadeDown 0.8s ease both;}
+.logo-main{font-family:'Bebas Neue',sans-serif;font-size:clamp(52px,9vw,90px);letter-spacing:6px;background:linear-gradient(135deg,#fff 0%,var(--green) 55%,var(--cyan) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.logo-tag{font-size:13px;letter-spacing:4px;color:var(--textd);text-transform:uppercase;margin-top:8px;}
+.logo-by{font-size:11px;color:rgba(138,157,197,0.6);margin-top:5px;font-family:'JetBrains Mono',monospace;}
+.login-cards{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;max-width:1000px;width:100%;animation:fadeUp 0.8s ease 0.25s both;}
+.lcard{background:var(--card);border:1px solid var(--borderl);border-radius:18px;padding:28px 24px;width:215px;cursor:pointer;transition:all 0.3s;position:relative;overflow:hidden;backdrop-filter:blur(16px);}
+.lcard::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--greeng),transparent);opacity:0;transition:opacity 0.3s;}
+.lcard:hover{transform:translateY(-7px);border-color:var(--green);box-shadow:0 20px 50px rgba(57,255,20,0.12);}
+.lcard:hover::before{opacity:1;}
+.lcard-icon{width:54px;height:54px;border-radius:15px;background:linear-gradient(135deg,var(--blue),var(--blue2));border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:18px;transition:transform 0.3s;}
+.lcard:hover .lcard-icon{transform:scale(1.08);}
+.lcard h3{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;color:#fff;margin-bottom:7px;}
+.lcard p{font-size:11.5px;color:var(--textd);line-height:1.55;}
+.lcard .super-badge{position:absolute;top:12px;right:12px;background:var(--greeng);border:1px solid var(--border);color:var(--green);font-size:9px;padding:2px 7px;border-radius:4px;font-family:'JetBrains Mono',monospace;letter-spacing:0.5px;}
+
+/* Login form */
+.login-form-wrap{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(8,15,36,0.88);backdrop-filter:blur(10px);}
+.login-form-wrap.show{display:flex;}
+.lform{background:var(--navy2);border:1px solid var(--border);border-radius:22px;padding:38px;width:100%;max-width:430px;animation:scaleIn 0.3s ease;position:relative;}
+.lform-close{position:absolute;top:16px;right:16px;background:none;border:none;color:var(--textd);font-size:22px;cursor:pointer;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:8px;transition:all 0.2s;}
+.lform-close:hover{background:var(--glass);color:#fff;}
+.lform-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;margin-bottom:4px;}
+.lform-sub{font-size:12px;color:var(--textd);margin-bottom:28px;}
+.fgroup{margin-bottom:18px;}
+.fgroup label{display:block;font-size:11px;color:var(--textd);margin-bottom:7px;letter-spacing:0.5px;text-transform:uppercase;font-weight:600;}
+.fgroup input{width:100%;background:var(--glass);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:12px 14px;color:#fff;font-size:14px;font-family:'Outfit',sans-serif;outline:none;transition:border-color 0.2s;}
+.fgroup input:focus{border-color:var(--green);}
+.fgroup input::placeholder{color:rgba(138,157,197,0.5);}
+.btn-signin{width:100%;padding:14px;background:linear-gradient(135deg,var(--green2),var(--green));border:none;border-radius:10px;color:#000;font-size:14px;font-weight:700;font-family:'Outfit',sans-serif;cursor:pointer;letter-spacing:1px;text-transform:uppercase;transition:all 0.2s;}
+.btn-signin:hover{transform:translateY(-1px);box-shadow:0 8px 25px rgba(57,255,20,0.28);}
+.demo-hint{margin-top:14px;padding:11px;background:var(--greengd);border:1px solid var(--borderl);border-radius:8px;font-size:11px;color:var(--textd);text-align:center;font-family:'JetBrains Mono',monospace;}
+
+/* ═══ APP SHELL ═══ */
+.app-layout{display:flex;flex-direction:column;width:100%;min-height:100vh;}
+.topbar{height:60px;background:rgba(8,15,36,0.96);border-bottom:1px solid var(--borderl);display:flex;align-items:center;padding:0 22px;gap:14px;position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);flex-shrink:0;}
+.tb-logo{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--green);cursor:pointer;}
+.tb-logo span{color:#fff;}
+.tb-role{font-size:10px;padding:3px 9px;border-radius:4px;background:var(--greeng);border:1px solid var(--border);color:var(--green);font-family:'JetBrains Mono',monospace;letter-spacing:0.5px;}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.tb-school{font-size:12px;color:var(--textd);}
+.tb-user{display:flex;align-items:center;gap:8px;background:var(--glass);border:1px solid var(--borderl);border-radius:8px;padding:5px 11px;cursor:pointer;}
+.tb-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--green2));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;}
+.tb-uname{font-size:12px;font-weight:500;}
+.peak-badge{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:1px;color:var(--gold);background:rgba(255,215,0,0.1);border:1px solid rgba(255,215,0,0.25);padding:4px 10px;border-radius:6px;}
+.btn-logout{background:none;border:1px solid rgba(255,77,109,0.3);color:var(--red);padding:5px 12px;border-radius:6px;font-size:11px;cursor:pointer;font-family:'Outfit',sans-serif;transition:all 0.2s;}
+.btn-logout:hover{background:rgba(255,77,109,0.08);}
+.inner-layout{display:flex;flex:1;}
+
+/* SIDEBAR */
+.sidebar{width:218px;flex-shrink:0;background:rgba(13,26,58,0.6);border-right:1px solid var(--borderl);padding:18px 0;overflow-y:auto;}
+.sb-section{padding:0 10px;margin-bottom:22px;}
+.sb-label{font-size:10px;color:rgba(138,157,197,0.5);letter-spacing:1.5px;text-transform:uppercase;padding:0 8px;margin-bottom:7px;font-weight:600;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;cursor:pointer;transition:all 0.2s;font-size:13px;color:var(--textd);margin-bottom:1px;position:relative;}
+.nav-item:hover{background:var(--greeng);color:#fff;}
+.nav-item.active{background:var(--greeng);color:var(--green);border:1px solid var(--borderl);}
+.nav-icon{font-size:15px;width:20px;text-align:center;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;padding:1px 6px;border-radius:4px;font-weight:700;}
+
+/* MAIN */
+.main-content{flex:1;overflow-y:auto;padding:24px;max-width:100%;}
+.pg-hdr{margin-bottom:22px;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.pg-hdr h1{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:2px;}
+.pg-hdr p{font-size:12px;color:var(--textd);margin-top:2px;}
+
+/* STAT CARDS */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:22px;}
+.stat-card{background:var(--card);border:1px solid var(--borderl);border-radius:13px;padding:18px;position:relative;overflow:hidden;transition:all 0.2s;}
+.stat-card:hover{transform:translateY(-2px);border-color:var(--border);}
+.stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--green),var(--cyan));transform:scaleX(0);transition:transform 0.3s;transform-origin:left;}
+.stat-card:hover::after{transform:scaleX(1);}
+.stat-label{font-size:10px;color:var(--textd);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px;font-weight:600;}
+.stat-val{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:1px;background:linear-gradient(135deg,#fff,var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.stat-sub{font-size:11px;color:var(--textd);margin-top:5px;}
+.stat-icon{position:absolute;right:14px;top:14px;font-size:26px;opacity:0.12;}
+.trend-up{display:inline-flex;align-items:center;gap:3px;font-size:10px;padding:2px 7px;border-radius:4px;background:rgba(57,255,20,0.1);color:var(--green);margin-top:7px;}
+.trend-dn{display:inline-flex;align-items:center;gap:3px;font-size:10px;padding:2px 7px;border-radius:4px;background:rgba(255,77,109,0.1);color:var(--red);margin-top:7px;}
+
+/* SECTION CARD */
+.sc{background:var(--card);border:1px solid var(--borderl);border-radius:13px;padding:18px;margin-bottom:18px;}
+.sc-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+.sc-hdr h2{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:1px;}
+.sc-hdr .hbadge{font-size:11px;color:var(--textd);background:var(--glass);border:1px solid var(--borderl);padding:3px 9px;border-radius:5px;}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;}
+@media(max-width:900px){.g2,.g3{grid-template-columns:1fr;}}
+
+/* TABLE */
+.dt{width:100%;border-collapse:collapse;font-size:12.5px;}
+.dt th{background:rgba(26,58,122,0.45);color:var(--green);font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;padding:9px 13px;text-align:left;border-bottom:1px solid var(--borderl);font-family:'JetBrains Mono',monospace;}
+.dt td{padding:10px 13px;border-bottom:1px solid rgba(255,255,255,0.04);color:var(--textd);transition:background 0.15s;}
+.dt tr:hover td{background:rgba(57,255,20,0.03);color:var(--text);}
+.tw{overflow-x:auto;}
+
+/* BADGES */
+.b{display:inline-flex;align-items:center;padding:2px 9px;border-radius:5px;font-size:10.5px;font-weight:600;}
+.bg{background:rgba(57,255,20,0.12);color:var(--green);}
+.bb{background:rgba(0,212,255,0.12);color:var(--cyan);}
+.by{background:rgba(255,215,0,0.12);color:var(--gold);}
+.br{background:rgba(255,77,109,0.12);color:var(--red);}
+.bgr{background:rgba(255,255,255,0.07);color:var(--textd);}
+
+/* BUTTONS */
+.btn{padding:8px 16px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;border:none;font-family:'Outfit',sans-serif;}
+.btn-p{background:linear-gradient(135deg,var(--green2),var(--green));color:#000;}
+.btn-p:hover{transform:translateY(-1px);box-shadow:0 5px 18px rgba(57,255,20,0.25);}
+.btn-o{background:none;border:1px solid var(--border);color:var(--green);}
+.btn-o:hover{background:var(--greeng);}
+.btn-sm{padding:5px 11px;font-size:11px;}
+
+/* CHART BOX */
+.cbox{position:relative;width:100%;}
+.cbox canvas{max-height:230px;}
+
+/* FILTER BAR */
+.fbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px;background:var(--card);border:1px solid var(--borderl);border-radius:10px;padding:11px 15px;align-items:center;}
+.fbar label{font-size:11px;color:var(--textd);}
+.fbar select{background:var(--glass);border:1px solid rgba(255,255,255,0.1);color:var(--text);font-family:'Outfit',sans-serif;font-size:12px;padding:6px 11px;border-radius:7px;outline:none;cursor:pointer;}
+.fbar select:focus{border-color:var(--green);}
+
+/* LEADERBOARD */
+.lb-row{display:flex;align-items:center;gap:11px;padding:9px 13px;border-radius:9px;margin-bottom:5px;background:var(--glass);border:1px solid rgba(255,255,255,0.04);transition:all 0.2s;cursor:pointer;}
+.lb-row:hover{background:var(--greeng);border-color:var(--borderl);}
+.lb-rank{font-family:'Bebas Neue',sans-serif;font-size:19px;min-width:30px;text-align:center;}
+.r1{color:var(--gold)}.r2{color:#C0C0C0}.r3{color:#CD7F32}
+.lb-name{flex:1;font-size:13px;font-weight:500;}
+.lb-sch{font-size:10.5px;color:var(--textd);}
+.lb-score{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--green);}
+
+/* SPORT TAG */
+.stag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10.5px;background:rgba(138,100,255,0.15);color:#A070FF;margin:1px;font-weight:500;}
+
+/* PROGRESS BAR */
+.pbar{display:flex;align-items:center;gap:9px;margin-bottom:9px;}
+.pbar-label{font-size:12px;color:var(--textd);min-width:150px;}
+.pbar-track{flex:1;height:5px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden;}
+.pbar-fill{height:100%;border-radius:3px;}
+.pbar-val{font-size:10.5px;font-family:'JetBrains Mono',monospace;color:var(--green);min-width:30px;text-align:right;}
+
+/* MODAL */
+.modal-ov{position:fixed;inset:0;background:rgba(8,15,36,0.88);backdrop-filter:blur(7px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-ov.show{display:flex;}
+.modal{background:var(--navy2);border:1px solid var(--border);border-radius:20px;width:100%;max-width:640px;max-height:88vh;overflow-y:auto;animation:scaleIn 0.25s ease;position:relative;}
+.modal-hdr{padding:22px 22px 0;display:flex;align-items:flex-start;gap:14px;}
+.modal-av{width:62px;height:62px;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--green2));display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;flex-shrink:0;}
+.modal-body{padding:18px 22px 22px;}
+.modal-close{position:absolute;top:14px;right:14px;background:var(--glass);border:1px solid var(--borderl);color:var(--textd);width:30px;height:30px;border-radius:7px;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+.modal-close:hover{color:#fff;border-color:var(--border);}
+
+/* ALERT */
+.alert{padding:11px 15px;border-radius:9px;font-size:12.5px;display:flex;align-items:flex-start;gap:9px;margin-bottom:14px;}
+.alert-i{background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.2);color:var(--cyan);}
+.alert-s{background:var(--greengd);border:1px solid var(--borderl);color:var(--green);}
+
+/* TIMELINE */
+.timeline{position:relative;padding-left:22px;}
+.timeline::before{content:'';position:absolute;left:5px;top:0;bottom:0;width:1px;background:var(--borderl);}
+.tl-item{position:relative;margin-bottom:14px;}
+.tl-item::before{content:'';position:absolute;left:-19px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);}
+.tl-item h4{font-size:13px;font-weight:600;color:#fff;}
+.tl-item p{font-size:11px;color:var(--textd);margin-top:2px;line-height:1.5;}
+.tl-date{font-size:10px;color:var(--textd);font-family:'JetBrains Mono',monospace;}
+
+/* TABS */
+.tab-bar{display:flex;gap:3px;border-bottom:1px solid var(--borderl);margin-bottom:16px;}
+.tab-btn{padding:7px 15px;font-size:12px;font-weight:600;cursor:pointer;border:none;background:none;color:var(--textd);border-bottom:2px solid transparent;transition:all 0.2s;font-family:'Outfit',sans-serif;}
+.tab-btn:hover{color:var(--text);}
+.tab-btn.active{color:var(--green);border-bottom-color:var(--green);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* NEWS */
+.news-card{background:var(--glass);border:1px solid var(--borderl);border-radius:9px;padding:13px;margin-bottom:9px;cursor:pointer;transition:all 0.2s;}
+.news-card:hover{background:var(--greengd);border-color:var(--border);}
+.news-card h4{font-size:13px;font-weight:600;margin-bottom:4px;}
+.news-card p{font-size:11.5px;color:var(--textd);line-height:1.5;}
+.news-date{font-size:10px;color:var(--textd);font-family:'JetBrains Mono',monospace;margin-top:6px;}
+
+/* TEAM */
+.team-card{background:var(--glass);border:1px solid var(--borderl);border-radius:10px;padding:14px;margin-bottom:10px;}
+.team-card-hdr{display:flex;align-items:center;gap:10px;margin-bottom:11px;}
+.team-icon{width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,var(--blue),var(--blue2));display:flex;align-items:center;justify-content:center;font-size:18px;}
+.player-chip{background:var(--greengd);border:1px solid var(--borderl);border-radius:6px;padding:3px 9px;font-size:11px;display:inline-flex;align-items:center;gap:4px;margin:2px;cursor:pointer;}
+.chip-score{color:var(--green);font-family:'JetBrains Mono',monospace;font-size:10px;}
+
+/* ASSESSMENT INPUT */
+.asmt-input{width:78px;background:var(--glass);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:6px 8px;color:#fff;font-size:12px;font-family:'JetBrains Mono',monospace;text-align:center;outline:none;}
+.asmt-input:focus{border-color:var(--green);}
+
+/* CLASS CARD */
+.class-card{display:inline-block;margin:5px;background:var(--glass);border:1px solid var(--borderl);border-radius:11px;padding:14px 18px;min-width:160px;cursor:pointer;transition:all 0.2s;vertical-align:top;}
+.class-card:hover{background:var(--greengd);border-color:var(--border);}
+.class-card.pending{border-color:rgba(255,77,109,0.4);}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div><div class="bg-glow"></div><div class="bg-glow2"></div>
+<div class="particles" id="ptcls"></div>
+
+<!-- ═══ LOGIN ═══ -->
+<div class="page active" id="page-login">
+  <div style="width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;min-height:100vh;">
+    <div class="login-brand">
+      <div class="logo-main">PEAK ATHLETE</div>
+      <div class="logo-tag">Sports Intelligence Platform</div>
+      <div class="logo-by">by Athlosys Sports Pvt Ltd · Panaji, Goa, India</div>
+    </div>
+    <div class="login-cards">
+      <div class="lcard" onclick="openLogin('peak')">
+        <div class="super-badge">SUPER ADMIN</div>
+        <div class="lcard-icon">🛡️</div>
+        <h3>Peak Athlete Team</h3>
+        <p>Platform-wide overview, all schools, national leaderboard & management.</p>
+      </div>
+      <div class="lcard" onclick="openLogin('admin')">
+        <div class="lcard-icon">🏫</div>
+        <h3>School Admin</h3>
+        <p>School dashboard, teacher management, top performers & leaderboard.</p>
+      </div>
+      <div class="lcard" onclick="openLogin('teacher')">
+        <div class="lcard-icon">🏃</div>
+        <h3>PE Teacher</h3>
+        <p>Conduct assessments, enter batch scores, class analytics & insights.</p>
+      </div>
+      <div class="lcard" onclick="openLogin('student')">
+        <div class="lcard-icon">🧑‍🎓</div>
+        <h3>Student / Parent</h3>
+        <p>Personal progress, PPS & APR scores, sport predictions & events.</p>
+      </div>
+    </div>
+    <div style="margin-top:22px;font-size:11px;color:rgba(138,157,197,0.5);font-family:'JetBrains Mono',monospace;">Click any role to explore the live demo</div>
+  </div>
+</div>
+
+<!-- Login Overlay -->
+<div class="login-form-wrap" id="lfWrap">
+  <div class="lform">
+    <button class="lform-close" onclick="closeLogin()">✕</button>
+    <div class="lform-title" id="lf-title">LOGIN</div>
+    <div class="lform-sub" id="lf-sub">Enter your credentials to continue</div>
+    <div class="fgroup"><label>Email Address</label><input type="email" id="lf-email" placeholder="email@school.edu.in"></div>
+    <div class="fgroup"><label>Password</label><input type="password" id="lf-pass" placeholder="••••••••"></div>
+    <button class="btn-signin" onclick="doLogin()">Sign In →</button>
+    <div class="demo-hint" id="lf-hint">demo@peakathletics.in · peak123</div>
+  </div>
+</div>
+
+<!-- Student Modal -->
+<div class="modal-ov" id="stuModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-hdr">
+      <div class="modal-av" id="mAv">AK</div>
+      <div>
+        <h2 style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px" id="mName">Student</h2>
+        <div style="font-size:12px;color:var(--textd);margin-top:3px" id="mMeta"></div>
+        <div style="display:flex;gap:7px;margin-top:7px;flex-wrap:wrap" id="mBadges"></div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="g2" style="margin-bottom:18px">
+        <div>
+          <div style="font-size:10px;color:var(--textd);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;font-weight:600">Assessment Scores</div>
+          <div id="mScores"></div>
+        </div>
+        <div>
+          <div style="font-size:10px;color:var(--textd);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;font-weight:600">Sport Predictions</div>
+          <div id="mSports"></div>
+          <div style="margin-top:14px">
+            <div style="font-size:10px;color:var(--textd);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-weight:600">PPS vs APR</div>
+            <div class="cbox"><canvas id="mChart" height="130"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PEAK TEAM ═══ -->
+<div class="page" id="page-peak">
+  <div class="app-layout">
+    <div class="topbar">
+      <div class="tb-logo" onclick="goLogin()">PEAK<span> ATHLETE</span></div>
+      <div class="tb-role">PEAK TEAM</div>
+      <div class="tb-right">
+        <span class="peak-badge">⚡ PEAK ATHLETE TEAM</span>
+        <div class="tb-user"><div class="tb-avatar">DR</div><span class="tb-uname">Durgesh Rai</span></div>
+        <button class="btn-logout" onclick="goLogin()">Logout</button>
+      </div>
+    </div>
+    <div class="inner-layout">
+      <div class="sidebar">
+        <div class="sb-section">
+          <div class="sb-label">Overview</div>
+          <div class="nav-item active" onclick="sNav(this,'pk-overview')"><span class="nav-icon">📊</span>Platform Overview</div>
+          <div class="nav-item" onclick="sNav(this,'pk-schools')"><span class="nav-icon">🏫</span>School Management</div>
+          <div class="nav-item" onclick="sNav(this,'pk-national')"><span class="nav-icon">🏆</span>National Leaderboard</div>
+        </div>
+        <div class="sb-section">
+          <div class="sb-label">Analytics</div>
+          <div class="nav-item" onclick="sNav(this,'pk-analytics')"><span class="nav-icon">📈</span>Analytics</div>
+          <div class="nav-item" onclick="sNav(this,'pk-top')"><span class="nav-icon">⭐</span>Top Performers</div>
+        </div>
+      </div>
+      <div class="main-content" id="pk-main">
+        <div id="pk-overview">
+          <div class="pg-hdr">
+            <div><h1>Platform Overview</h1><p>National sports intelligence · Goa, India · 2025–26</p></div>
+            <div class="fbar" style="margin:0;padding:8px 12px;">
+              <label>State</label><select><option>Goa</option><option>Karnataka</option></select>
+              <label>District</label><select><option>All</option><option>North Goa</option><option>South Goa</option></select>
+            </div>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-card"><div class="stat-icon">🏫</div><div class="stat-label">Total Schools</div><div class="stat-val">47</div><div class="stat-sub">Active on platform</div><span class="trend-up">▲ 12 this month</span></div>
+            <div class="stat-card"><div class="stat-icon">👨‍🏫</div><div class="stat-label">PE Teachers</div><div class="stat-val">138</div><div class="stat-sub">Registered</div><span class="trend-up">▲ 23 this month</span></div>
+            <div class="stat-card"><div class="stat-icon">🧑‍🎓</div><div class="stat-label">Students</div><div class="stat-val">4,000</div><div class="stat-sub">Goa schools</div><span class="trend-up">▲ 420 new</span></div>
+            <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-label">Assessments</div><div class="stat-val">892</div><div class="stat-sub">Completed</div><span class="trend-up">▲ 67 this week</span></div>
+            <div class="stat-card"><div class="stat-icon">⭐</div><div class="stat-label">Elite Athletes</div><div class="stat-val">183</div><div class="stat-sub">APR ≥ 85</div><span class="trend-up">▲ 31 new</span></div>
+          </div>
+          <div class="g2">
+            <div class="sc"><div class="sc-hdr"><h2>Assessments Over Time</h2><div class="hbadge">2025–26</div></div><div class="cbox"><canvas id="pkLine"></canvas></div></div>
+            <div class="sc"><div class="sc-hdr"><h2>Score Distribution</h2><div class="hbadge">All 4,000 Students</div></div><div class="cbox"><canvas id="pkBar"></canvas></div></div>
+          </div>
+          <div class="sc">
+            <div class="sc-hdr"><h2>Top Performing Schools</h2><button class="btn btn-o btn-sm" onclick="sNavById('pk-schools')">View All →</button></div>
+            <div class="tw"><table class="dt"><thead><tr><th>#</th><th>School</th><th>District</th><th>Students</th><th>Assessments</th><th>Avg PPS</th><th>Avg APR</th><th>Plan</th></tr></thead><tbody id="pk-sch-tb"></tbody></table></div>
+          </div>
+        </div>
+        <div id="pk-schools" style="display:none">
+          <div class="pg-hdr"><div><h1>School Management</h1><p>Manage all schools & admins</p></div><button class="btn btn-p" onclick="alert('Add school form')">+ Add School</button></div>
+          <div class="sc">
+            <div class="fbar" style="margin:0 0 14px">
+              <label>State</label><select><option>Goa</option></select>
+              <label>District</label><select><option>All</option><option>North Goa</option><option>South Goa</option></select>
+              <label>Plan</label><select><option>All</option><option>Premium</option><option>Basic</option><option>Free</option></select>
+            </div>
+            <div class="tw"><table class="dt"><thead><tr><th>School ID</th><th>School</th><th>Admin</th><th>District</th><th>Students</th><th>Plan</th><th>Last Active</th><th>Actions</th></tr></thead><tbody id="pk-all-sch"></tbody></table></div>
+          </div>
+        </div>
+        <div id="pk-national" style="display:none">
+          <div class="pg-hdr"><div><h1>National Leaderboard</h1><p>Top students across all schools</p></div></div>
+          <div class="g2">
+            <div class="sc"><div class="sc-hdr"><h2>Top 10 — PPS</h2></div><div id="nlb-pps"></div></div>
+            <div class="sc"><div class="sc-hdr"><h2>Top 10 — APR</h2></div><div id="nlb-apr"></div></div>
+          </div>
+        </div>
+        <div id="pk-analytics" style="display:none">
+          <div class="pg-hdr"><div><h1>Platform Analytics</h1></div></div>
+          <div class="g2">
+            <div class="sc"><div class="sc-hdr"><h2>Sport Popularity</h2></div><div class="cbox"><canvas id="pkDonut"></canvas></div></div>
+            <div class="sc"><div class="sc-hdr"><h2>Avg PPS Growth by School</h2></div><div class="cbox"><canvas id="pkGrowth"></canvas></div></div>
+          </div>
+        </div>
+        <div id="pk-top" style="display:none">
+          <div class="pg-hdr"><div><h1>Top Performers</h1><p>Elite athletes across all schools · Click for full profile</p></div></div>
+          <div class="sc">
+            <div class="tab-bar">
+              <button class="tab-btn active" onclick="lTab(this,'tp-all')">All Sports</button>
+              <button class="tab-btn" onclick="lTab(this,'tp-fb')">⚽ Football</button>
+              <button class="tab-btn" onclick="lTab(this,'tp-at')">🏃 Athletics</button>
+              <button class="tab-btn" onclick="lTab(this,'tp-cr')">🏏 Cricket</button>
+            </div>
+            <div class="tab-panel active" id="tp-all"><div id="tp-all-list"></div></div>
+            <div class="tab-panel" id="tp-fb"><div class="alert alert-i">Top 10 football prospects by Speed & Agility profile</div><div id="tp-fb-list"></div></div>
+            <div class="tab-panel" id="tp-at"><div class="alert alert-i">Top 10 athletics prospects by Speed & Long Jump scores</div><div id="tp-at-list"></div></div>
+            <div class="tab-panel" id="tp-cr"><div class="alert alert-i">Top 10 cricket prospects by Balance & Coordination</div><div id="tp-cr-list"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCHOOL ADMIN ═══ -->
+<div class="page" id="page-admin">
+  <div class="app-layout">
+    <div class="topbar">
+      <div class="tb-logo" onclick="goLogin()">PEAK<span> ATHLETE</span></div>
+      <div class="tb-role">SCHOOL ADMIN</div>
+      <div class="tb-right">
+        <span class="tb-school">St Xavier's HS, Panaji</span>
+        <div class="tb-user"><div class="tb-avatar">SA</div><span class="tb-uname">School Admin</span></div>
+        <button class="btn-logout" onclick="goLogin()">Logout</button>
+      </div>
+    </div>
+    <div class="inner-layout">
+      <div class="sidebar">
+        <div class="sb-section">
+          <div class="sb-label">Dashboard</div>
+          <div class="nav-item active" onclick="sNav(this,'ad-overview')"><span class="nav-icon">📊</span>Overview</div>
+          <div class="nav-item" onclick="sNav(this,'ad-teachers')"><span class="nav-icon">👨‍🏫</span>Teachers</div>
+          <div class="nav-item" onclick="sNav(this,'ad-assess')"><span class="nav-icon">📋</span>Assessments<span class="nav-badge">5</span></div>
+        </div>
+        <div class="sb-section">
+          <div class="sb-label">Performance</div>
+          <div class="nav-item" onclick="sNav(this,'ad-performers')"><span class="nav-icon">⭐</span>Top Performers</div>
+          <div class="nav-item" onclick="sNav(this,'ad-teams')"><span class="nav-icon">👥</span>Team Formation</div>
+          <div class="nav-item" onclick="sNav(this,'ad-lb')"><span class="nav-icon">🏆</span>Leaderboard</div>
+        </div>
+      </div>
+      <div class="main-content" id="ad-main">
+        <div id="ad-overview">
+          <div class="pg-hdr"><div><h1>School Dashboard</h1><p>St Xavier's HS · North Goa · 2025–26</p></div></div>
+          <div class="stat-grid">
+            <div class="stat-card"><div class="stat-icon">🧑‍🎓</div><div class="stat-label">Students</div><div class="stat-val">400</div><div class="stat-sub">Classes 4–12</div></div>
+            <div class="stat-card"><div class="stat-icon">👨‍🏫</div><div class="stat-label">PE Teachers</div><div class="stat-val">6</div></div>
+            <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-label">Completed</div><div class="stat-val">38</div><div class="stat-sub">Assessments this term</div></div>
+            <div class="stat-card"><div class="stat-icon">⏳</div><div class="stat-label">Pending</div><div class="stat-val" style="-webkit-text-fill-color:var(--red);background:none">5</div><span class="trend-dn">▼ Action needed</span></div>
+            <div class="stat-card"><div class="stat-icon">📈</div><div class="stat-label">Avg PPS</div><div class="stat-val">67</div><span class="trend-up">▲ +4 from last term</span></div>
+          </div>
+          <div class="g2">
+            <div class="sc"><div class="sc-hdr"><h2>Class-wise Avg PPS</h2></div><div class="cbox"><canvas id="adClassChart"></canvas></div></div>
+            <div class="sc"><div class="sc-hdr"><h2>Assessment Status</h2></div><div class="cbox"><canvas id="adDonut"></canvas></div></div>
+          </div>
+          <div class="sc">
+            <div class="sc-hdr"><h2>Top Performers</h2><button class="btn btn-o btn-sm" onclick="sNavById('ad-performers')">All Performers →</button></div>
+            <div class="tw"><table class="dt"><thead><tr><th>#</th><th>Student</th><th>Class</th><th>PPS</th><th>APR</th><th>Top Sport</th><th>Profile</th></tr></thead><tbody id="ad-top-tb"></tbody></table></div>
+          </div>
+        </div>
+        <div id="ad-teachers" style="display:none">
+          <div class="pg-hdr"><div><h1>Teacher Management</h1></div><button class="btn btn-p">+ Add Teacher</button></div>
+          <div class="sc"><div class="tw"><table class="dt"><thead><tr><th>Teacher</th><th>Assigned Classes</th><th>Completed</th><th>Pending</th><th>Last Active</th><th>Actions</th></tr></thead><tbody id="ad-teacher-tb"></tbody></table></div></div>
+          <div class="sc"><div class="sc-hdr"><h2>Class Assignment Matrix</h2></div><div id="ad-class-matrix"></div></div>
+        </div>
+        <div id="ad-assess" style="display:none">
+          <div class="pg-hdr"><div><h1>Assessment Monitor</h1></div></div>
+          <div class="stat-grid">
+            <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-val" style="-webkit-text-fill-color:var(--red);background:none">5</div></div>
+            <div class="stat-card"><div class="stat-label">In Progress</div><div class="stat-val" style="-webkit-text-fill-color:var(--gold);background:none">2</div></div>
+            <div class="stat-card"><div class="stat-label">Completed</div><div class="stat-val">38</div></div>
+          </div>
+          <div class="sc"><div class="tw"><table class="dt"><thead><tr><th>ID</th><th>Class</th><th>Teacher</th><th>Activities</th><th>Date</th><th>Students</th><th>Status</th><th>Export</th></tr></thead><tbody id="ad-assess-tb"></tbody></table></div></div>
+        </div>
+        <div id="ad-performers" style="display:none">
+          <div class="pg-hdr"><div><h1>Top Performers</h1><p>Click any student for full profile</p></div></div>
+          <div class="fbar">
+            <label>Class</label><select id="pf-class" onchange="renderPerfs()"><option value="">All</option></select>
+            <label>Sport</label><select id="pf-sport" onchange="renderPerfs()"><option value="">All Sports</option></select>
+            <label>Gender</label><select id="pf-gender" onchange="renderPerfs()"><option value="">All</option><option value="Male">Male</option><option value="Female">Female</option></select>
+          </div>
+          <div class="sc"><div class="tw"><table class="dt"><thead><tr><th>Rank</th><th>Student</th><th>Class</th><th>Gender</th><th>PPS</th><th>APR</th><th>Top Sport</th><th>Action</th></tr></thead><tbody id="ad-perf-tb"></tbody></table></div></div>
+        </div>
+        <div id="ad-teams" style="display:none">
+          <div class="pg-hdr"><div><h1>Team Formation</h1><p>AI-suggested teams based on APR sport profiles</p></div></div>
+          <div class="alert alert-s">⚡ Teams auto-generated using weighted APR sport profiles. Click any player for full profile.</div>
+          <div id="ad-team-cards"></div>
+        </div>
+        <div id="ad-lb" style="display:none">
+          <div class="pg-hdr"><div><h1>Leaderboard</h1><p>Our school vs nearby schools</p></div></div>
+          <div class="g2">
+            <div class="sc"><div class="sc-hdr"><h2>School Rankings — North Goa</h2></div><div id="ad-lb-list"></div></div>
+            <div class="sc"><div class="sc-hdr"><h2>Score Comparison</h2></div><div class="cbox"><canvas id="adLbChart"></canvas></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PE TEACHER ═══ -->
+<div class="page" id="page-teacher">
+  <div class="app-layout">
+    <div class="topbar">
+      <div class="tb-logo" onclick="goLogin()">PEAK<span> ATHLETE</span></div>
+      <div class="tb-role">PE TEACHER</div>
+      <div class="tb-right">
+        <span class="tb-school">St Xavier's · Ramesh Naik</span>
+        <div class="tb-user"><div class="tb-avatar">RN</div><span class="tb-uname">Ramesh Naik</span></div>
+        <button class="btn-logout" onclick="goLogin()">Logout</button>
+      </div>
+    </div>
+    <div class="inner-layout">
+      <div class="sidebar">
+        <div class="sb-section">
+          <div class="sb-label">Teaching</div>
+          <div class="nav-item active" onclick="sNav(this,'tc-dash')"><span class="nav-icon">🏠</span>My Dashboard</div>
+          <div class="nav-item" onclick="sNav(this,'tc-assess')"><span class="nav-icon">▶️</span>Start Assessment</div>
+          <div class="nav-item" onclick="sNav(this,'tc-history')"><span class="nav-icon">📂</span>History</div>
+          <div class="nav-item" onclick="sNav(this,'tc-insights')"><span class="nav-icon">📊</span>Class Analytics</div>
+        </div>
+      </div>
+      <div class="main-content" id="tc-main">
+        <div id="tc-dash">
+          <div class="pg-hdr"><div><h1>My Classes</h1><p>Assigned classes & pending assessments</p></div></div>
+          <div class="stat-grid">
+            <div class="stat-card"><div class="stat-label">Assigned Classes</div><div class="stat-val">8</div></div>
+            <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-val" style="-webkit-text-fill-color:var(--red);background:none">3</div></div>
+            <div class="stat-card"><div class="stat-label">Completed (Month)</div><div class="stat-val">12</div></div>
+            <div class="stat-card"><div class="stat-label">Students Assessed</div><div class="stat-val">284</div></div>
+          </div>
+          <div class="sc"><div class="sc-hdr"><h2>Assigned Classes</h2><button class="btn btn-p btn-sm" onclick="sNavById('tc-assess')">▶ New Assessment</button></div><div id="tc-class-cards"></div></div>
+        </div>
+        <div id="tc-assess" style="display:none">
+          <div class="pg-hdr"><div><h1>Conduct Assessment</h1><p>Enter batch scores · 10 students at a time</p></div></div>
+          <div class="sc" style="max-width:680px">
+            <div class="sc-hdr"><h2>Select Class & Activity</h2></div>
+            <div class="fbar" style="margin:0 0 18px">
+              <label>Class</label>
+              <select id="ac-class"><option>6A</option><option>6B</option><option>7A</option><option>7B</option><option>8A</option><option>9A</option></select>
+              <label>Batch</label>
+              <select id="ac-batch"><option>Boys Batch 1</option><option>Boys Batch 2</option><option>Girls Batch 1</option><option>Girls Batch 2</option></select>
+              <label>Activity</label>
+              <select id="ac-act">
+                <option value="shuttle">🚀 Shuttle Run (sec)</option>
+                <option value="zigzag">🏃 Zig-Zag Run (sec)</option>
+                <option value="jump">🦘 Long Jump (cm)</option>
+                <option value="pushup">💪 Push-Ups (30s)</option>
+                <option value="walltoss">🎾 Wall Toss (catches)</option>
+                <option value="plank">🕒 Plank Hold (sec)</option>
+                <option value="balance">🦵 Single-Leg Balance (sec)</option>
+              </select>
+              <button class="btn btn-p btn-sm" onclick="loadBatch()">Load Batch</button>
+            </div>
+            <div id="batch-area" style="display:none">
+              <div class="alert alert-i">📝 Enter scores for all 10 students, then submit to auto-calculate PPS & APR.</div>
+              <div class="tw"><table class="dt asmt-input"><thead><tr><th>#</th><th>Student Name</th><th>Score</th><th>Unit</th></tr></thead><tbody id="batch-body"></tbody></table></div>
+              <div style="display:flex;gap:10px;margin-top:14px">
+                <button class="btn btn-p" onclick="submitBatch()">✅ Submit & Calculate</button>
+                <button class="btn btn-o" onclick="document.getElementById('batch-area').style.display='none'">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="tc-history" style="display:none">
+          <div class="pg-hdr"><div><h1>Assessment History</h1></div></div>
+          <div class="sc"><div class="tw"><table class="dt"><thead><tr><th>Class</th><th>Batch</th><th>Activity</th><th>Students</th><th>Date</th><th>Avg Score</th></tr></thead><tbody id="tc-hist-tb"></tbody></table></div></div>
+        </div>
+        <div id="tc-insights" style="display:none">
+          <div class="pg-hdr"><div><h1>Class Analytics</h1></div></div>
+          <div class="g2">
+            <div class="sc"><div class="sc-hdr"><h2>Activity Radar — Class 9A</h2></div><div class="cbox"><canvas id="tc-radar"></canvas></div></div>
+            <div class="sc"><div class="sc-hdr"><h2>Grade Distribution</h2></div><div class="cbox"><canvas id="tc-grade"></canvas></div></div>
+          </div>
+          <div class="sc"><div class="sc-hdr"><h2>Top Students in My Classes</h2></div><div class="tw"><table class="dt"><thead><tr><th>Student</th><th>Class</th><th>PPS</th><th>APR</th><th>Top Sport</th></tr></thead><tbody id="tc-top-tb"></tbody></table></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STUDENT ═══ -->
+<div class="page" id="page-student">
+  <div class="app-layout">
+    <div class="topbar">
+      <div class="tb-logo" onclick="goLogin()">PEAK<span> ATHLETE</span></div>
+      <div class="tb-role">STUDENT</div>
+      <div class="tb-right">
+        <div class="tb-user"><div class="tb-avatar">AK</div><span class="tb-uname">Arjun Kamat</span></div>
+        <button class="btn-logout" onclick="goLogin()">Logout</button>
+      </div>
+    </div>
+    <div class="inner-layout">
+      <div class="sidebar">
+        <div class="sb-section">
+          <div class="sb-label">My Profile</div>
+          <div class="nav-item active" onclick="sNav(this,'st-dash')"><span class="nav-icon">🏠</span>My Dashboard</div>
+          <div class="nav-item" onclick="sNav(this,'st-progress')"><span class="nav-icon">📈</span>Progress</div>
+          <div class="nav-item" onclick="sNav(this,'st-sports')"><span class="nav-icon">🏆</span>Sport Predictions</div>
+          <div class="nav-item" onclick="sNav(this,'st-news')"><span class="nav-icon">📰</span>Events & News</div>
+        </div>
+      </div>
+      <div class="main-content" id="st-main">
+        <div id="st-dash">
+          <div class="pg-hdr">
+            <div><h1>Welcome, Arjun! 👋</h1><p>Class 9A · St Xavier's HS · Male · Age 14</p></div>
+            <div style="display:flex;gap:14px">
+              <div style="text-align:center;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 18px">
+                <div style="font-family:'Bebas Neue',sans-serif;font-size:34px;color:var(--green)">78</div>
+                <div style="font-size:10px;color:var(--textd);text-transform:uppercase;letter-spacing:1px">PPS</div>
+              </div>
+              <div style="text-align:center;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 18px">
+                <div style="font-family:'Bebas Neue',sans-serif;font-size:34px;color:var(--cyan)">82</div>
+                <div style="font-size:10px;color:var(--textd);text-transform:uppercase;letter-spacing:1px">APR</div>
+              </div>
+            </div>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-card"><div class="stat-icon">🏅</div><div class="stat-label">Class Rank</div><div class="stat-val">#3</div><div class="stat-sub">of 42 students</div></div>
+            <div class="stat-card"><div class="stat-icon">🏫</div><div class="stat-label">School Rank</div><div class="stat-val">#18</div><div class="stat-sub">of 400 students</div></div>
+            <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-label">Assessments</div><div class="stat-val">6</div></div>
+            <div class="stat-card"><div class="stat-icon">🎯</div><div class="stat-label">Top Sport</div><div class="stat-val" style="font-size:18px;-webkit-text-fill-color:var(--gold)">Football</div></div>
+          </div>
+          <div class="g2">
+            <div class="sc"><div class="sc-hdr"><h2>My Fitness Radar</h2></div><div class="cbox"><canvas id="st-radar"></canvas></div></div>
+            <div class="sc"><div class="sc-hdr"><h2>PPS Progress</h2></div><div class="cbox"><canvas id="st-prog"></canvas></div></div>
+          </div>
+          <div class="sc"><div class="sc-hdr"><h2>Latest Assessment Scores</h2><div class="hbadge">Term 2, 2025–26</div></div><div id="st-latest"></div></div>
+        </div>
+        <div id="st-progress" style="display:none">
+          <div class="pg-hdr"><div><h1>My Progress</h1><p>Year-over-year athletic development</p></div></div>
+          <div class="sc"><div class="sc-hdr"><h2>PPS & APR Over Years</h2></div><div class="cbox"><canvas id="st-yearly"></canvas></div></div>
+          <div class="sc"><div class="sc-hdr"><h2>Assessment Timeline</h2></div><div class="timeline" id="st-timeline"></div></div>
+        </div>
+        <div id="st-sports" style="display:none">
+          <div class="pg-hdr"><div><h1>Sport Predictions</h1><p>Based on your physical profile & APR score of 82</p></div></div>
+          <div class="alert alert-s">🏆 Your APR of <strong>82</strong> places you in the <strong>Advanced</strong> tier. Strong potential in 3 sports.</div>
+          <div class="g3" id="st-sport-cards"></div>
+          <div class="sc" style="margin-top:16px"><div class="sc-hdr"><h2>Sport Aptitude Breakdown</h2></div><div class="cbox"><canvas id="st-sport-bar"></canvas></div></div>
+        </div>
+        <div id="st-news" style="display:none">
+          <div class="pg-hdr"><div><h1>Events & News</h1></div></div>
+          <div id="st-news-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════
+// DATA
+// ════════════════════
+const GNAMES=['Arjun Kamat','Priya Naik','Rohan Dessai','Sneha Gaonkar','Rahul Parab','Ananya Gawas','Vikas Shet','Pooja Rane','Amit Parsekar','Kavya Raut','Dev Chari','Meera Velip','Sai Fernandes','Riya D\'Souza','Kunal Pinto','Neha Mascarenhas','Alok Bhagat','Simran Alves','Ajay Sawant','Tanvi Amonkar','Pratik Kerkar','Divya Shirodkar','Yash Chodankar','Ishaan Malik','Sakshi Borkar','Nikhil Lotlikar','Aisha Rangnekar','Vedant Tari','Pallavi Madkaikar','Omkar Porob'];
+const SPORTS=['Football','Athletics','Cricket','Kabaddi','Basketball','Gymnastics','Volleyball','Swimming'];
+const SCHOOLS=['St Xavier\'s HS','Don Bosco HS','Loyola HS','GVM\'s HSS','Sharada Mandir','Vidya Vikas HS','MES College HS','Our Lady of Mercy','Sneha Bhavan HS','Carmel HS'];
+const ACTS={shuttle:{l:'Shuttle Run',u:'sec'},zigzag:{l:'Zig-Zag Run',u:'sec'},jump:{l:'Long Jump',u:'cm'},walltoss:{l:'Wall Toss',u:'catches'},plank:{l:'Plank Hold',u:'sec'},balance:{l:'Single-Leg Balance',u:'sec'},pushup:{l:'Push-Ups (30s)',u:'reps'}};
+const TEACHERS=['Ramesh Naik','Priya Dessai','Mohan Gaonkar','Sunita Parab','Vijay Rane','Anita Kamat'];
+const SPE={Football:'⚽',Athletics:'🏃',Cricket:'🏏',Kabaddi:'🤼',Basketball:'🏀',Gymnastics:'🤸',Volleyball:'🏐',Swimming:'🏊'};
+
+function r(a,b,d=1){return +(Math.random()*(b-a)+a).toFixed(d);}
+function ri(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+
+function computeScores(s){
+  const spd=Math.max(0,Math.min(100,100-(s.shuttle-7.5)*10-(s.zigzag-8)*7));
+  const str=Math.min(100,(s.plank/120)*60+(s.pushup/28)*40);
+  const jmp=Math.min(100,(s.jump/240)*100);
+  const bal=Math.min(100,(s.balance/110)*100);
+  const tss=Math.min(100,(s.walltoss/25)*100);
+  const pps=Math.min(100,Math.round(spd*0.28+str*0.22+jmp*0.2+tss*0.15+bal*0.1+ri(45,75)*0.05));
+  const apr=Math.min(100,Math.round(bal*0.3+str*0.25+spd*0.2+ri(50,80)*0.2+tss*0.05));
+  const scores={Football:spd*0.35+str*0.2+bal*0.15,Athletics:spd*0.5+jmp*0.3,Cricket:tss*0.35+bal*0.3,Kabaddi:spd*0.35+str*0.3,Basketball:spd*0.3+tss*0.3,Gymnastics:bal*0.45+str*0.3,Volleyball:tss*0.35+bal*0.3,Swimming:str*0.4+jmp*0.2};
+  const sport=Object.entries(scores).sort((a,b)=>b[1]-a[1])[0][0];
+  return{pps,apr,sport};
+}
+
+const STUDENTS=[];
+for(let i=0;i<4000;i++){
+  const grade=ri(4,12),age=grade+5,gender=i%2===0?'Male':'Female';
+  const school=SCHOOLS[i%10];
+  const section=String.fromCharCode(65+ri(0,5));
+  const name=GNAMES[i%30]+(i>=30?' '+['Kumar','Rao','Patil','Singh','Sharma'][ri(0,4)]:'');
+  const g=grade;
+  const shuttle=r(7.5+(12-g)*0.12,12-(g-4)*0.15);
+  const zigzag=r(8+(12-g)*0.12,13-(g-4)*0.15);
+  const jump=ri(90+(g-4)*9,155+(g-4)*8);
+  const walltoss=ri(4+(g-4),21+(g-4)*0.4);
+  const plank=r(15+(g-4)*4,80+(g-4)*3);
+  const balance=r(12+(g-4)*4,75+(g-4)*3);
+  const pushup=ri(3+(g-4),22+(g-4)*0.4);
+  const raw={shuttle,zigzag,jump,walltoss,plank,balance,pushup};
+  const {pps,apr,sport}=computeScores(raw);
+  STUDENTS.push({id:`STU${String(i+1).padStart(4,'0')}`,name,school,grade,section,age,gender,...raw,pps,apr,sport});
+}
+
+const SCHOOL_DATA=SCHOOLS.map((name,i)=>{
+  const sts=STUDENTS.filter(s=>s.school===name);
+  const avgPPS=Math.round(sts.reduce((a,s)=>a+s.pps,0)/sts.length);
+  const avgAPR=Math.round(sts.reduce((a,s)=>a+s.apr,0)/sts.length);
+  return{id:`SCH${String(i+1).padStart(3,'0')}`,name,district:i<5?'North Goa':'South Goa',students:sts.length,assessments:ri(18,85),avgPPS,avgAPR,admin:GNAMES[i*3%30],plan:['premium','basic','premium','free','basic'][i%5]};
+});
+
+// ════════════════════
+// PARTICLES
+// ════════════════════
+(()=>{const c=document.getElementById('ptcls');for(let i=0;i<22;i++){const p=document.createElement('div');p.className='particle';p.style.cssText=`left:${Math.random()*100}%;animation-delay:${Math.random()*8}s;animation-duration:${6+Math.random()*6}s;width:${1+Math.random()*2.5}px;height:${1+Math.random()*2.5}px;`;c.appendChild(p);}})();
+
+// ════════════════════
+// NAVIGATION
+// ════════════════════
+let cRole='',chartsInit={};
+const LMAP={peak:'page-peak',admin:'page-admin',teacher:'page-teacher',student:'page-student'};
+const HINTS={peak:'durgesh@peakathletics.in · peak123',admin:'admin@stxaviers.goa · demo123',teacher:'ramesh@stxaviers.goa · demo123',student:'arjun.kamat@stxaviers.goa · demo123'};
+const TITLES={peak:'PEAK ATHLETE TEAM',admin:'SCHOOL ADMIN',teacher:'PE TEACHER',student:'STUDENT / PARENT'};
+
+function openLogin(r){cRole=r;document.getElementById('lf-title').textContent=TITLES[r];document.getElementById('lf-hint').textContent=HINTS[r];document.getElementById('lfWrap').classList.add('show');}
+function closeLogin(){document.getElementById('lfWrap').classList.remove('show');}
+function doLogin(){closeLogin();document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(LMAP[cRole]).classList.add('active');setTimeout(()=>initDB(cRole),80);}
+function goLogin(){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-login').classList.add('active');}
+
+function sNav(el,id){
+  const par=el.closest('.inner-layout');
+  par.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  const mc=par.querySelector('.main-content');
+  mc.querySelectorAll(':scope > div').forEach(d=>d.style.display='none');
+  const t=document.getElementById(id);
+  if(t)t.style.display='';
+  onPanel(id);
+}
+function sNavById(id){const el=document.querySelector(`[onclick*="${id}"]`);if(el)sNav(el,id);}
+function lTab(btn,id){const p=btn.closest('.sc');p.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));p.querySelectorAll('.tab-panel').forEach(x=>x.classList.remove('active'));btn.classList.add('active');const t=document.getElementById(id);if(t)t.classList.add('active');}
+
+// ════════════════════
+// CHART DEFAULTS
+// ════════════════════
+const CD={plugins:{legend:{labels:{color:'rgba(255,255,255,0.55)',font:{size:11,family:'Outfit'}}},tooltip:{backgroundColor:'rgba(13,26,58,0.97)',borderColor:'rgba(57,255,20,0.25)',borderWidth:1,titleColor:'#39FF14',bodyColor:'#E8EDF8',cornerRadius:8}},scales:{x:{ticks:{color:'rgba(255,255,255,0.45)',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'rgba(255,255,255,0.1)'}},y:{ticks:{color:'rgba(255,255,255,0.45)',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'rgba(255,255,255,0.08)'}}}};
+function mc(id,cfg){
+  const c=document.getElementById(id);if(!c)return;
+  if(c._ch)c._ch.destroy();
+  const ch=new Chart(c,{...cfg,options:{...CD,...(cfg.options||{}),plugins:{...CD.plugins,...((cfg.options||{}).plugins||{})},scales:{...CD.scales,...((cfg.options||{}).scales||{})}}});
+  c._ch=ch;return ch;
+}
+function grade(s){
+  if(s>=85)return'<span class="b bg">A+</span>';
+  if(s>=70)return'<span class="b bb">A</span>';
+  if(s>=55)return'<span class="b by">B</span>';
+  return'<span class="b br">C</span>';
+}
+
+// ════════════════════
+// INIT
+// ════════════════════
+function initDB(role){if(chartsInit[role])return;chartsInit[role]=true;if(role==='peak')initPeak();if(role==='admin')initAdmin();if(role==='teacher')initTeacher();if(role==='student')initStudent();}
+
+function onPanel(id){setTimeout(()=>{
+  if(id==='pk-analytics')initPeakAnalytics();
+  if(id==='pk-national')initNationalLb();
+  if(id==='pk-top')initTopPerfs();
+  if(id==='pk-schools')initAllSchools();
+  if(id==='ad-performers')initPerfs();
+  if(id==='ad-lb')initAdminLb();
+  if(id==='ad-teams')initTeams();
+  if(id==='tc-insights')initTcInsights();
+  if(id==='st-progress')initStProgress();
+  if(id==='st-sports')initStSports();
+  if(id==='st-news')initStNews();
+},50);}
+
+// ════════════════════
+// PEAK
+// ════════════════════
+function initPeak(){
+  const tb=document.getElementById('pk-sch-tb');
+  SCHOOL_DATA.slice(0,8).forEach((s,i)=>{
+    tb.innerHTML+=`<tr><td>${i+1}</td><td style="color:#fff;font-weight:600">${s.name}</td><td>${s.district}</td><td>${s.students}</td><td>${s.assessments}</td><td>${grade(s.avgPPS)} ${s.avgPPS}</td><td>${grade(s.avgAPR)} ${s.avgAPR}</td><td><span class="b ${s.plan==='premium'?'bg':s.plan==='basic'?'bb':'bgr'}">${s.plan.toUpperCase()}</span></td></tr>`;
+  });
+  const months=['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb'];
+  mc('pkLine',{type:'line',data:{labels:months,datasets:[{label:'Assessments',data:[12,28,45,62,80,95,110,132,155,170,182],borderColor:'#39FF14',backgroundColor:'rgba(57,255,20,0.07)',tension:0.4,fill:true,pointBackgroundColor:'#39FF14',pointRadius:3}]}});
+  mc('pkBar',{type:'bar',data:{labels:['A+ (85+)','A (70-84)','B (55-69)','C (40-54)','D (<40)'],datasets:[{data:[183,612,1450,1200,555],backgroundColor:['rgba(57,255,20,0.7)','rgba(0,212,255,0.7)','rgba(255,215,0,0.7)','rgba(255,140,0,0.6)','rgba(255,77,109,0.6)'],borderRadius:5}]},options:{plugins:{legend:{display:false}}}});
+}
+function initPeakAnalytics(){
+  if(document.getElementById('pkDonut')._ch)return;
+  const sc={};STUDENTS.forEach(s=>{sc[s.sport]=(sc[s.sport]||0)+1;});
+  mc('pkDonut',{type:'doughnut',data:{labels:Object.keys(sc),datasets:[{data:Object.values(sc),backgroundColor:['#39FF14','#00D4FF','#FFD700','#FF4D6D','#A070FF','#FF8C00','#00CED1','#FF69B4'],borderColor:'#0D1A3A',borderWidth:2}]},options:{cutout:'65%',plugins:{legend:{position:'right'}}}});
+  mc('pkGrowth',{type:'line',data:{labels:['2022','2023','2024','2025'],datasets:SCHOOL_DATA.slice(0,5).map((s,i)=>({label:s.name.split(' ')[0],data:[52+i*2,56+i*2.5,62+i*2,s.avgPPS],borderColor:['#39FF14','#00D4FF','#FFD700','#A070FF','#FF4D6D'][i],tension:0.4,pointRadius:3,fill:false}))}}); 
+}
+function initNationalLb(){
+  const ppsEl=document.getElementById('nlb-pps'),aprEl=document.getElementById('nlb-apr');
+  ppsEl.innerHTML='';aprEl.innerHTML='';
+  [...STUDENTS].sort((a,b)=>b.pps-a.pps).slice(0,10).forEach((s,i)=>{
+    ppsEl.innerHTML+=`<div class="lb-row" onclick="openModal(${STUDENTS.indexOf(s)})"><div class="lb-rank ${['r1','r2','r3'][i]||''}">${i+1}</div><div><div class="lb-name">${s.name}</div><div class="lb-sch">${s.school} · Cl.${s.grade}${s.section}</div></div><div class="lb-score">${s.pps}</div></div>`;
+  });
+  [...STUDENTS].sort((a,b)=>b.apr-a.apr).slice(0,10).forEach((s,i)=>{
+    aprEl.innerHTML+=`<div class="lb-row" onclick="openModal(${STUDENTS.indexOf(s)})"><div class="lb-rank ${['r1','r2','r3'][i]||''}">${i+1}</div><div><div class="lb-name">${s.name}</div><div class="lb-sch">${s.school} · Cl.${s.grade}${s.section}</div></div><div class="lb-score">${s.apr}</div></div>`;
+  });
+}
+function initTopPerfs(){
+  const sorted=[...STUDENTS].sort((a,b)=>b.apr-a.apr).slice(0,15);
+  document.getElementById('tp-all-list').innerHTML=`<div class="tw"><table class="dt"><thead><tr><th>Rank</th><th>Student</th><th>School</th><th>Class</th><th>PPS</th><th>APR</th><th>Sport</th></tr></thead><tbody>${sorted.map((s,i)=>`<tr style="cursor:pointer" onclick="openModal(${STUDENTS.indexOf(s)})"><td style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:${i===0?'var(--gold)':i===1?'#C0C0C0':i===2?'#CD7F32':'var(--textd)'}">${i+1}</td><td style="color:#fff;font-weight:600">${s.name}</td><td>${s.school}</td><td>${s.grade}${s.section}</td><td>${grade(s.pps)} ${s.pps}</td><td>${grade(s.apr)} ${s.apr}</td><td><span class="stag">${s.sport}</span></td></tr>`).join('')}</tbody></table></div>`;
+  ['Football','Athletics','Cricket'].forEach(sport=>{
+    const filtered=[...STUDENTS].filter(s=>s.sport===sport).sort((a,b)=>b.apr-a.apr).slice(0,10);
+    const key='tp-'+sport.toLowerCase().slice(0,2);
+    const t=document.getElementById(key+'-list');
+    if(t)t.innerHTML=`<div class="tw"><table class="dt"><thead><tr><th>Rank</th><th>Student</th><th>School</th><th>APR</th></tr></thead><tbody>${filtered.map((s,i)=>`<tr onclick="openModal(${STUDENTS.indexOf(s)})" style="cursor:pointer"><td>${i+1}</td><td style="color:#fff">${s.name}</td><td>${s.school}</td><td>${grade(s.apr)} ${s.apr}</td></tr>`).join('')}</tbody></table></div>`;
+  });
+}
+function initAllSchools(){
+  const tb=document.getElementById('pk-all-sch');
+  SCHOOL_DATA.forEach(s=>{
+    tb.innerHTML+=`<tr><td style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--textd)">${s.id}</td><td style="color:#fff;font-weight:600">${s.name}</td><td>${s.admin}</td><td>${s.district}</td><td>${s.students}</td><td><span class="b ${s.plan==='premium'?'bg':s.plan==='basic'?'bb':'bgr'}">${s.plan.toUpperCase()}</span></td><td style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--textd)">${new Date(Date.now()-ri(0,25)*86400000).toLocaleDateString()}</td><td><button class="btn btn-o btn-sm" onclick="alert('Details for ${s.name}')">View</button></td></tr>`;
+  });
+}
+
+// ════════════════════
+// ADMIN
+// ════════════════════
+function initAdmin(){
+  const my=STUDENTS.filter(s=>s.school==="St Xavier's HS").sort((a,b)=>b.pps-a.pps);
+  const tb=document.getElementById('ad-top-tb');
+  my.slice(0,8).forEach((s,i)=>{
+    tb.innerHTML+=`<tr><td style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:${i===0?'var(--gold)':i===1?'#C0C0C0':i===2?'#CD7F32':'var(--textd)'}">${i+1}</td><td style="color:#fff;font-weight:600">${s.name}</td><td>${s.grade}${s.section}</td><td>${grade(s.pps)} ${s.pps}</td><td>${grade(s.apr)} ${s.apr}</td><td><span class="stag">${s.sport}</span></td><td><button class="btn btn-o btn-sm" onclick="openModal(${STUDENTS.indexOf(s)})">👁 View</button></td></tr>`;
+  });
+  const cls=[6,7,8,9,10,11,12];
+  const avgs=cls.map(g=>{const ss=my.filter(s=>s.grade===g);return ss.length?Math.round(ss.reduce((a,x)=>a+x.pps,0)/ss.length):0;});
+  mc('adClassChart',{type:'bar',data:{labels:cls.map(g=>'Cl.'+g),datasets:[{label:'Avg PPS',data:avgs,backgroundColor:'rgba(57,255,20,0.6)',borderColor:'#39FF14',borderWidth:1,borderRadius:5}]}});
+  mc('adDonut',{type:'doughnut',data:{labels:['Completed','Pending','In Progress'],datasets:[{data:[38,5,2],backgroundColor:['rgba(57,255,20,0.7)','rgba(255,77,109,0.7)','rgba(255,215,0,0.7)'],borderColor:'#0D1A3A',borderWidth:2}]},options:{cutout:'60%',plugins:{legend:{position:'bottom'}}}});
+  // Teachers
+  const ttb=document.getElementById('ad-teacher-tb');
+  TEACHERS.forEach((t,i)=>{
+    const cls=[['6A,6B,7A'],['7B,8A'],['8B,9A'],['9B,10A'],['10B,11A'],['11B,12A']][i];
+    ttb.innerHTML+=`<tr><td style="color:#fff;font-weight:600">${t}</td><td style="font-family:'JetBrains Mono',monospace;font-size:11px">${cls}</td><td><span class="b bg">${ri(5,18)}</span></td><td><span class="b br">${ri(0,3)}</span></td><td style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--textd)">${ri(1,5)}d ago</td><td><button class="btn btn-o btn-sm">Edit</button></td></tr>`;
+  });
+  // Class matrix
+  const cm=document.getElementById('ad-class-matrix');
+  cm.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:7px">';
+  ['6A','6B','7A','7B','8A','8B','9A','9B','10A','10B','11A','11B','12A','12B'].forEach(c=>{
+    const t=TEACHERS[ri(0,5)];
+    cm.innerHTML+=`<div style="background:var(--glass);border:1px solid var(--borderl);border-radius:9px;padding:10px 14px;text-align:center;min-width:76px;cursor:pointer;transition:border-color 0.2s" onmouseover="this.style.borderColor='var(--green)'" onmouseout="this.style.borderColor='rgba(57,255,20,0.08)'"><div style="font-family:'Bebas Neue',sans-serif;font-size:19px;color:var(--green)">${c}</div><div style="font-size:9px;color:var(--textd);margin-top:1px">${t.split(' ')[0]}</div></div>`;
+  });
+  cm.innerHTML+='</div>';
+  // Assessments
+  const atb=document.getElementById('ad-assess-tb');
+  ['9A','8B','7A','6C','10B','9B','8A'].forEach((cls,i)=>{
+    const st=i<2?'Pending':i<4?'In Progress':'Completed';
+    const sb=st==='Pending'?'br':st==='In Progress'?'by':'bg';
+    atb.innerHTML+=`<tr><td style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--textd)">ASS${i+100}</td><td style="color:#fff">${cls}</td><td>${TEACHERS[ri(0,5)].split(' ')[0]}</td><td style="font-size:11px">Shuttle, Plank, Jump</td><td style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--textd)">${new Date(Date.now()-(i+1)*3*86400000).toLocaleDateString()}</td><td>10</td><td><span class="b ${sb}">${st}</span></td><td><button class="btn btn-o btn-sm" ${st==='Completed'?'':'disabled style="opacity:0.4"'}>⬇ PDF</button></td></tr>`;
+  });
+}
+function initPerfs(){
+  const cf=document.getElementById('pf-class');
+  if(cf.options.length===1)[...new Set(STUDENTS.filter(s=>s.school==="St Xavier's HS").map(s=>s.grade))].sort((a,b)=>a-b).forEach(g=>cf.add(new Option('Class '+g,g)));
+  const sf=document.getElementById('pf-sport');
+  if(sf.options.length===1)SPORTS.forEach(sp=>sf.add(new Option(sp,sp)));
+  renderPerfs();
+}
+function renderPerfs(){
+  const cf=document.getElementById('pf-class')?.value;
+  const sf=document.getElementById('pf-sport')?.value;
+  const gf=document.getElementById('pf-gender')?.value;
+  let data=STUDENTS.filter(s=>s.school==="St Xavier's HS");
+  if(cf)data=data.filter(s=>s.grade==cf);
+  if(sf)data=data.filter(s=>s.sport===sf);
+  if(gf)data=data.filter(s=>s.gender===gf);
+  data=data.sort((a,b)=>b.pps-a.pps).slice(0,30);
+  document.getElementById('ad-perf-tb').innerHTML=data.map((s,i)=>`<tr style="cursor:pointer" onclick="openModal(${STUDENTS.indexOf(s)})"><td>${i+1}</td><td style="color:#fff;font-weight:600">${s.name}</td><td>${s.grade}${s.section}</td><td>${s.gender}</td><td>${grade(s.pps)} ${s.pps}</td><td>${grade(s.apr)} ${s.apr}</td><td><span class="stag">${s.sport}</span></td><td><button class="btn btn-o btn-sm">👁 Profile</button></td></tr>`).join('');
+}
+function initTeams(){
+  const el=document.getElementById('ad-team-cards');
+  SPORTS.forEach(sport=>{
+    const team=STUDENTS.filter(s=>s.school==="St Xavier's HS"&&s.sport===sport).sort((a,b)=>b.apr-a.apr).slice(0,11);
+    el.innerHTML+=`<div class="team-card"><div class="team-card-hdr"><div class="team-icon">${SPE[sport]||'🏆'}</div><div><div style="font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:1px">${sport} Team</div><div style="font-size:11px;color:var(--textd)">${team.length} players · Avg APR: ${team.length?Math.round(team.reduce((a,s)=>a+s.apr,0)/team.length):0}</div></div><button class="btn btn-o btn-sm" style="margin-left:auto">Export</button></div><div>${team.map(p=>`<div class="player-chip" onclick="openModal(${STUDENTS.indexOf(p)})">${p.name.split(' ')[0]} <span class="chip-score">${p.apr}</span></div>`).join('')}</div></div>`;
+  });
+}
+function initAdminLb(){
+  const sorted=[...SCHOOL_DATA].sort((a,b)=>b.avgPPS-a.avgPPS);
+  const myI=sorted.findIndex(s=>s.name==="St Xavier's HS");
+  const el=document.getElementById('ad-lb-list');
+  sorted.forEach((s,i)=>{
+    const me=i===myI;
+    el.innerHTML+=`<div class="lb-row" style="${me?'border-color:var(--green);background:var(--greeng)':''}"><div class="lb-rank ${['r1','r2','r3'][i]||''}">${i+1}</div><div><div class="lb-name">${s.name}${me?'<span class="b bg" style="font-size:8px;margin-left:6px">OUR SCHOOL</span>':''}</div><div class="lb-sch">${s.district}</div></div><div class="lb-score">${s.avgPPS}</div></div>`;
+  });
+  mc('adLbChart',{type:'bar',data:{labels:sorted.map(s=>s.name.split(' ')[0]),datasets:[{label:'Avg PPS',data:sorted.map(s=>s.avgPPS),backgroundColor:sorted.map(s=>s.name==="St Xavier's HS"?'rgba(57,255,20,0.8)':'rgba(0,212,255,0.35)'),borderRadius:4}]}});
+}
+
+// ════════════════════
+// TEACHER
+// ════════════════════
+function initTeacher(){
+  const el=document.getElementById('tc-class-cards');
+  [['6A',12,0],['6B',14,1],['7A',13,0],['7B',12,2],['8A',11,0],['8B',13,1],['9A',14,0],['9B',12,3]].forEach(([cls,stu,pend])=>{
+    el.innerHTML+=`<div class="class-card ${pend?'pending':''}" onclick="sNavById('tc-assess')"><div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:${pend?'var(--red)':'var(--green)'}">${cls}</div><div style="font-size:12px;color:var(--textd)">${stu} students</div><div style="margin-top:6px">${pend?`<span class="b br">${pend} pending</span>`:'<span class="b bg">Up to date</span>'}</div></div>`;
+  });
+  const htb=document.getElementById('tc-hist-tb');
+  [['9A','Boys B1','Shuttle Run',10,'8.4 sec'],['9B','Girls B1','Plank Hold',10,'68 sec'],['8A','Boys B1','Long Jump',10,'188 cm'],['8B','Girls B2','Wall Toss',10,'16 catches'],['7A','Boys B1','Zig-Zag Run',10,'10.2 sec']].forEach(([cls,batch,act,count,avg],i)=>{
+    htb.innerHTML+=`<tr><td style="color:#fff">${cls}</td><td>${batch}</td><td>${act}</td><td>${count}</td><td style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--textd)">${new Date(Date.now()-(i+1)*4*86400000).toLocaleDateString()}</td><td style="color:var(--green);font-family:'JetBrains Mono',monospace">${avg}</td></tr>`;
+  });
+}
+function loadBatch(){
+  const act=document.getElementById('ac-act').value;
+  const info=ACTS[act]||{l:'Activity',u:'unit'};
+  const body=document.getElementById('batch-body');
+  body.innerHTML=GNAMES.slice(0,10).map((n,i)=>`<tr><td style="color:var(--textd)">${i+1}</td><td style="color:#fff;font-weight:500">${n}</td><td><input type="number" class="asmt-input" placeholder="—" step="0.1" id="sc_${i}"></td><td style="font-size:11px;color:var(--textd)">${info.u}</td></tr>`).join('');
+  document.getElementById('batch-area').style.display='';
+}
+function submitBatch(){
+  const inputs=document.querySelectorAll('.asmt-input');
+  let v=true;inputs.forEach(i=>{if(!i.value)v=false;});
+  if(!v){alert('Please fill all scores.');return;}
+  document.getElementById('batch-area').style.display='none';
+  const t=document.createElement('div');
+  t.style.cssText='position:fixed;bottom:24px;right:24px;background:var(--navy2);border:1px solid var(--green);color:var(--green);padding:13px 18px;border-radius:10px;font-size:13px;z-index:999;animation:fadeUp 0.3s ease';
+  t.innerHTML='✅ Scores submitted! PPS & APR auto-calculated.';
+  document.body.appendChild(t);setTimeout(()=>t.remove(),3500);
+}
+function initTcInsights(){
+  if(document.getElementById('tc-radar')._ch)return;
+  mc('tc-radar',{type:'radar',data:{labels:['Speed','Strength','Balance','Endurance','Coordination'],datasets:[{label:'Class 9A',data:[74,68,76,65,71],borderColor:'#39FF14',backgroundColor:'rgba(57,255,20,0.1)',pointBackgroundColor:'#39FF14'},{label:'School Avg',data:[64,60,66,57,62],borderColor:'rgba(255,255,255,0.25)',backgroundColor:'transparent',borderDash:[4,4]}]},options:{scales:{r:{ticks:{color:'rgba(255,255,255,0.35)',backdropColor:'transparent',font:{size:9}},grid:{color:'rgba(255,255,255,0.08)'},pointLabels:{color:'rgba(255,255,255,0.65)',font:{size:10}},angleLines:{color:'rgba(255,255,255,0.08)'}}}}});
+  mc('tc-grade',{type:'bar',data:{labels:['A+','A','B','C','D'],datasets:[{data:[6,21,36,15,7],backgroundColor:['rgba(57,255,20,0.7)','rgba(0,212,255,0.7)','rgba(255,215,0,0.7)','rgba(255,140,0,0.6)','rgba(255,77,109,0.6)'],borderRadius:4}]},options:{plugins:{legend:{display:false}}}});
+  const tb=document.getElementById('tc-top-tb');
+  STUDENTS.filter(s=>s.school==="St Xavier's HS"&&[9,8].includes(s.grade)).sort((a,b)=>b.pps-a.pps).slice(0,10).forEach(s=>{
+    tb.innerHTML+=`<tr style="cursor:pointer" onclick="openModal(${STUDENTS.indexOf(s)})"><td style="color:#fff">${s.name}</td><td>${s.grade}${s.section}</td><td>${grade(s.pps)} ${s.pps}</td><td>${grade(s.apr)} ${s.apr}</td><td><span class="stag">${s.sport}</span></td></tr>`;
+  });
+}
+
+// ════════════════════
+// STUDENT
+// ════════════════════
+function initStudent(){
+  mc('st-radar',{type:'radar',data:{labels:['Shuttle','Zig-Zag','Long Jump','Wall Toss','Plank','Balance'],datasets:[{label:'Arjun',data:[78,72,85,68,80,82],borderColor:'#39FF14',backgroundColor:'rgba(57,255,20,0.09)',pointBackgroundColor:'#39FF14'},{label:'Class Avg',data:[64,62,70,60,65,67],borderColor:'rgba(255,255,255,0.25)',backgroundColor:'transparent',borderDash:[5,5]}]},options:{scales:{r:{ticks:{color:'rgba(255,255,255,0.35)',backdropColor:'transparent',font:{size:9}},grid:{color:'rgba(255,255,255,0.07)'},pointLabels:{color:'rgba(255,255,255,0.65)',font:{size:10}},angleLines:{color:'rgba(255,255,255,0.07)'}}}}});
+  mc('st-prog',{type:'line',data:{labels:['T1 23','T2 23','T1 24','T2 24','T1 25','T2 25'],datasets:[{label:'PPS',data:[58,62,67,70,74,78],borderColor:'#39FF14',backgroundColor:'rgba(57,255,20,0.07)',fill:true,tension:0.4,pointBackgroundColor:'#39FF14',pointRadius:4},{label:'APR',data:[62,65,70,74,78,82],borderColor:'#00D4FF',backgroundColor:'rgba(0,212,255,0.05)',fill:true,tension:0.4,pointBackgroundColor:'#00D4FF',pointRadius:4}]}});
+  const el=document.getElementById('st-latest');
+  [['🚀 Shuttle Run','8.2 sec','Speed',78],['🏃 Zig-Zag Run','9.4 sec','Agility',72],['🦘 Long Jump','195 cm','Power',85],['🎾 Wall Toss','18 catches','Coordination',68],['🕒 Plank Hold','72 sec','Endurance',80],['🦵 Balance','64 sec','Balance',82]].forEach(([name,val,cat,sc])=>{
+    el.innerHTML+=`<div class="pbar"><div class="pbar-label"><strong style="color:#fff;font-size:13px">${name}</strong><br><span style="font-size:10px">${val} · ${cat}</span></div><div class="pbar-track"><div class="pbar-fill" style="width:${sc}%;background:linear-gradient(90deg,var(--green),var(--cyan))"></div></div><div class="pbar-val">${sc}</div></div>`;
+  });
+}
+function initStProgress(){
+  mc('st-yearly',{type:'line',data:{labels:['Class 6','Class 7','Class 8','Class 9 (now)'],datasets:[{label:'PPS',data:[54,63,70,78],borderColor:'#39FF14',backgroundColor:'rgba(57,255,20,0.07)',fill:true,tension:0.4,pointBackgroundColor:'#39FF14',pointRadius:5,pointHoverRadius:7},{label:'APR',data:[57,66,73,82],borderColor:'#00D4FF',backgroundColor:'rgba(0,212,255,0.05)',fill:true,tension:0.4,pointBackgroundColor:'#00D4FF',pointRadius:5}]}});
+  const tl=document.getElementById('st-timeline');
+  [['Nov 2025','Term 2 Assessment','PPS: 78 · APR: 82 · Football potential identified'],['Mar 2025','Term 1 Assessment','PPS: 74 · APR: 78 · Speed improved significantly'],['Nov 2024','Term 2 Assessment','PPS: 70 · APR: 73 · Recommended for Athletics'],['Mar 2024','Term 1 Assessment','PPS: 67 · APR: 70 · Good plank hold improvement']].forEach(([date,title,desc])=>{
+    tl.innerHTML+=`<div class="tl-item"><div class="tl-date">${date}</div><h4>${title}</h4><p>${desc}</p></div>`;
+  });
+}
+function initStSports(){
+  const el=document.getElementById('st-sport-cards');
+  [{sport:'Football',score:87,emoji:'⚽',desc:'Excellent speed & agility. Strong shuttle & zig-zag performance puts you in the top tier for this sport.',level:'Elite Potential'},{sport:'Athletics',score:83,emoji:'🏃',desc:'Outstanding long jump and sprint profile. Consider district-level training programs.',level:'Advanced Potential'},{sport:'Kabaddi',score:76,emoji:'🤼',desc:'High strength-agility ratio ideal for Kabaddi. Solid balance and endurance readings.',level:'Strong Potential'}].forEach(({sport,score,emoji,desc,level})=>{
+    el.innerHTML+=`<div style="background:var(--card);border:1px solid var(--borderl);border-radius:14px;padding:20px;text-align:center;transition:all 0.3s;cursor:pointer" onmouseover="this.style.borderColor='var(--green)'" onmouseout="this.style.borderColor='var(--borderl)'"><div style="font-size:40px;margin-bottom:10px">${emoji}</div><h3 style="font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:1px">${sport}</h3><div style="font-family:'JetBrains Mono',monospace;font-size:28px;color:var(--green);margin:8px 0">${score}</div><div style="font-size:9px;color:var(--textd);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">${level}</div><p style="font-size:11px;color:var(--textd);line-height:1.55">${desc}</p></div>`;
+  });
+  mc('st-sport-bar',{type:'bar',data:{labels:SPORTS,datasets:[{label:'Aptitude Score',data:[87,83,68,76,71,58,65,60],backgroundColor:SPORTS.map((_,i)=>i<2?'rgba(57,255,20,0.7)':'rgba(255,255,255,0.13)'),borderRadius:4}]},options:{plugins:{legend:{display:false}}}});
+}
+function initStNews(){
+  const el=document.getElementById('st-news-list');
+  [['🏆 Goa Inter-School Athletics Championship 2026','Registration open for Class 8–12. Peak Athlete APR ≥ 70 required. Trials on March 15.','Feb 20, 2026'],['⚽ Football Scouting Camp — North Goa','District FA + Peak Athlete camp. Top 10 APR football-profile students eligible.','Feb 15, 2026'],['📊 Term 2 Results Published','Your Term 2 2025–26 results are live. PPS improved by +4 points!','Feb 10, 2026'],['🎓 NEP 2020 Sports Integration Update','New guidelines certified by Goa Education Board. Physical education now a core subject.','Jan 28, 2026'],['🏊 Swimming Selection — South Goa','APR ≥ 75 swimming profile: register for state trials in Margao on March 22.','Jan 20, 2026']].forEach(([title,desc,date])=>{
+    el.innerHTML+=`<div class="news-card"><h4>${title}</h4><p>${desc}</p><div class="news-date">${date}</div></div>`;
+  });
+}
+
+// ════════════════════
+// MODAL
+// ════════════════════
+function openModal(idx){
+  const s=STUDENTS[idx];if(!s)return;
+  document.getElementById('mAv').textContent=s.name.split(' ').map(x=>x[0]).join('').slice(0,2);
+  document.getElementById('mName').textContent=s.name;
+  document.getElementById('mMeta').textContent=`Class ${s.grade}${s.section} · ${s.gender} · Age ${s.age} · ${s.school}`;
+  document.getElementById('mBadges').innerHTML=`${grade(s.pps)} <span style="font-size:11px;color:var(--textd)">PPS ${s.pps}</span> &nbsp; ${grade(s.apr)} <span style="font-size:11px;color:var(--textd)">APR ${s.apr}</span>`;
+  document.getElementById('mScores').innerHTML=[['🚀 Shuttle Run',s.shuttle+' sec'],['🏃 Zig-Zag Run',s.zigzag+' sec'],['🦘 Long Jump',s.jump+' cm'],['🎾 Wall Toss',s.walltoss+' catches'],['🕒 Plank',s.plank+' sec'],['🦵 Balance',s.balance+' sec'],['💪 Push-Ups',s.pushup+' reps']].map(([l,v])=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:12px"><span style="color:var(--textd)">${l}</span><span style="font-family:'JetBrains Mono',monospace;color:var(--green)">${v}</span></div>`).join('');
+  const slist=[s.sport,SPORTS[(SPORTS.indexOf(s.sport)+1)%8],SPORTS[(SPORTS.indexOf(s.sport)+2)%8]];
+  const sscores=[s.apr,Math.round(s.apr*0.9),Math.round(s.apr*0.8)];
+  document.getElementById('mSports').innerHTML=slist.map((sp,i)=>`<div style="display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.04)"><span style="font-size:10px;color:var(--textd);min-width:16px">${i+1}.</span><span class="stag">${sp}</span><span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--green)">${sscores[i]}</span></div>`).join('');
+  document.getElementById('stuModal').classList.add('show');
+  setTimeout(()=>{
+    const c=document.getElementById('mChart');
+    if(c._ch)c._ch.destroy();
+    c._ch=new Chart(c,{type:'bar',data:{labels:['PPS','APR'],datasets:[{data:[s.pps,s.apr],backgroundColor:['rgba(57,255,20,0.7)','rgba(0,212,255,0.7)'],borderRadius:6}]},options:{...CD,plugins:{legend:{display:false}},scales:{x:{...CD.scales.x},y:{...CD.scales.y,min:0,max:100}}}});
+  },80);
+}
+function closeModal(){document.getElementById('stuModal').classList.remove('show');}
+document.getElementById('stuModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+document.getElementById('lfWrap').addEventListener('click',e=>{if(e.target===e.currentTarget)closeLogin();});
+</script>
+</body>
+</html>
